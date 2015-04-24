@@ -43,9 +43,9 @@ end
 
 Add `sequel_secure_password` to your `Gemfile` and run the usual bundling process.
 
-As this is a model plugin, and should be available to all models, append `require 'secure_sequel_password'` to the `./models.rb` file header.
+As this is a model plugin, and should be available to all models, append `require 'secure_sequel_password'` to the `./models.rb` file header if you're not using Bundler.
 
-Now you can simply use the `Sequel` convention for including plugins to a class, in this case for our `User` class:
+Now you can simply use the Sequel convention for including plugins to a class, in this case for our `User` class:
 
 ```diff
 diff --git a/models/user.rb b/models/user.rb
@@ -85,3 +85,7 @@ User.new(email: 'elduderino@lebowski.com',
          password: 'youropinionman').
      save(validate: false)
 ```
+
+It's done! Now we have implemented password validation logic into our `User` model, it was pretty straightforward and you can see what's happening under the hood [here](https://github.com/mlen/sequel_secure_password/blob/master/lib/sequel_secure_password.rb).
+
+It's that simple.

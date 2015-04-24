@@ -61,7 +61,7 @@ index ea8787d..8b8ce88 100644
      errors.add(:email, 'must be present') if !email || email.empty?
 ```
 
-This `#plugin` call can accept configuration that is described on `sequel_secure_password` [README](https://github.com/mlen/sequel_secure_password). In particular we'll use the default one, which includes validations for the password presence and confirmation.
+This `.plugin` call can accept configuration that is described on `sequel_secure_password` [README](https://github.com/mlen/sequel_secure_password). In particular we'll use the default one, which includes validations for the password presence and confirmation.
 
 This is what's available for us now:
 
@@ -86,6 +86,6 @@ User.new(email: 'elduderino@lebowski.com',
      save(validate: false)
 ```
 
-It's done! Now we have implemented password validation logic into our `User` model, it was pretty straightforward and you can see what's happening under the hood [here](https://github.com/mlen/sequel_secure_password/blob/master/lib/sequel_secure_password.rb).
+Now we have implemented password validation logic into our `User` model, it was pretty straightforward and you can see what's happening under the hood [here](https://github.com/mlen/sequel_secure_password/blob/master/lib/sequel_secure_password.rb).
 
-It's that simple.
+It's that simple!

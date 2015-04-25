@@ -253,7 +253,25 @@ class Yogurt
 end
 ```
 
-Verify that our application fails and succeeds accordingly.
+Add the authentication check for all the communities routes:
+
+```diff
+diff --git a/routes/communities.rb b/routes/communities.rb
+index f9a95fa..c056d4e 100644
+--- a/routes/communities.rb
++++ b/routes/communities.rb
+@@ -2,6 +2,8 @@ class Yogurt
+   route 'communities' do |r|
+     set_view_subdir 'communities'
+
++    env['warden'].authenticate!
++
+     r.is do
+       r.get do
+         @communities = Community.order(Sequel.desc(:created_at)).all
+```
+
+Verify it works as expected.
 
 ### Logging out
 

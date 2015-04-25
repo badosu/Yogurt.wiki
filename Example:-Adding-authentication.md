@@ -237,12 +237,6 @@ class Yogurt
 
         r.redirect session[:return_to] || '/communities'
       end
-
-      r.delete do
-        env['warden'].logout
-
-        r.redirect '/user_sessions/new'
-      end
     end
 
     r.get 'new' do
@@ -261,5 +255,45 @@ end
 
 Verify that our application fails and succeeds accordingly.
 
-### Add Logout button and nice messages
+### Logging out
 
+We'll send `DELETE` to `/user_sessions` to logout the application:
+
+```ruby
+# routes/user_sessions.rb
+class Yogurt
+  route 'user_sessions' do |r|
+    r.is do
+      r.post do
+        env['warden'].authenticate!
+
+        r.redirect session[:return_to] || '/communities'
+      end
+
+      r.delete do
+        env['warden'].logout
+
+        r.redirect '/user_sessions/new'
+      end
+    end
+#...
+```
+
+Let's add a logout button to the layout header:
+
+```html
+# views/layout.html.erb
+<!-- ... -->
+            <li role="presentation"><a href="#">Contact</a></li>
+            <% if env['warden'].authenticated? %>
+              <li role="presentation">
+                <form class='inline' action='/user_sessions' method='POST'>
+                  <input type='hidden' name='_method' value='DELETE'>
+
+                  <button type="submit" class="btn btn-warning">Logout</button>
+                </form>
+              </li>
+            <% end %>
+          </ul>
+<!-- ... -->
+```

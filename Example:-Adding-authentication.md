@@ -136,20 +136,7 @@ class Yogurt
 end
 ```
 
-Visit `/user_sessions/new`, that's it. If you want a friendly url for the route, e.g. `/sign-in`:
-
-```ruby
-# routes/user_sessions.rb
-class Yogurt
-  route 'sign-in' do |r|
-    r.is do
-      render '/user_sessions/new'
-    end
-  end
-end
-```
-
-If you do that, change the following examples accordingly to your own route.
+Visit `/user_sessions/new`, that's it.
 
 ### Authenticating
 

@@ -1,8 +1,10 @@
 In this entry we'll explain how to use [warden](https://github.com/hassox/warden/) and [sequel_secure_password](https://github.com/mlen/sequel_secure_password) gems to add authentication to your app.
 
-First of all, let's create an `User` model with an email and password:
+We'll start with a vanilla yogurt template and create a login page at `/user_sessions/new`. If the user is already authenticated or suceesfully authenticated he can visit the `/communities` routes, otherwise he gets a 403 status code and markup requesting login.
 
-### Migration
+### Model
+
+First of all, let's create an `User` model with  email and password:
 
 ```ruby
 # db/migrations/2_create_users.rb
@@ -24,8 +26,6 @@ end
 We use the `password_digest` as it is the convention on `sequel_secure_password` for the column name, but that can be configured.
 
 Run the migration: `bin/bs bundle exec rake db:migrate`.
-
-### Model
 
 With a simple validation for email presence:
 
@@ -89,3 +89,185 @@ User.new(email: 'elduderino@lebowski.com',
 Now we have implemented password validation logic into our `User` model, it was pretty straightforward and you can see what's happening under the hood [here](https://github.com/mlen/sequel_secure_password/blob/master/lib/sequel_secure_password.rb).
 
 It's that simple!
+
+### Signin Page
+
+Let's create a sign-in page, for this we'll use a nice [Bootstrap example](http://getbootstrap.com/examples/signin/).
+
+We'll use the concept of a user session as a resource to be created to abstract the signin process, as it's done with [Devise](https://github.com/plataformatec/devise).
+
+### Markup
+
+Copy the html of that example and put it in on the `views/user_sessions/new.html.erb` file.
+
+Put the `signin.css` file on `assets/css/signin.css` and add it to the `yogurt.min.css` bundle:
+
+```diff
+diff --git a/yogurt.rb b/yogurt.rb
+index 2dbf94c..6b978cf 100644
+--- a/yogurt.rb
++++ b/yogurt.rb
+@@ -12,7 +12,7 @@ class Yogurt < Roda
+   plugin :multi_route
+   plugin :assets, group_subdirs: false,
+          css: { home:   %w[lib/bootstrap.css jumbotron.css],
+-                yogurt: %w[lib/bootstrap.css yogurt.css] },
++                yogurt: %w[lib/bootstrap.css yogurt.css signin.css] },
+          js:  { yogurt: %w[lib/jquery-2.1.3.js lib/bootstrap.js] }
+   plugin(:not_found) { view '/http_404' }
+```
+
+Adjust `style.css` and load it on `user_sessions/new.html.erb` by replacing the stylesheet links with `<%= assets([:css, :yogurt]) %>`.
+
+Also add `<%= assets([:js, :yogurt]) %>` to load the relevant javascript.
+
+### Routing
+
+Create the following file:
+
+```ruby
+# routes/user_sessions.rb
+class Yogurt
+  route 'user_sessions' do |r|
+    r.get 'new' do
+      render '/user_sessions/new'
+    end
+  end
+end
+```
+
+Visit `/user_sessions/new`, that's it. If you want a friendly url for the route, e.g. `/sign-in`:
+
+```ruby
+# routes/user_sessions.rb
+class Yogurt
+  route 'sign-in' do |r|
+    r.is do
+      render '/user_sessions/new'
+    end
+  end
+end
+```
+
+If you do that, change the following examples accordingly to your own route.
+
+### Authenticating
+
+We'll post the form at the sign in page to the user sessions collection route and redirect the user to the communities route if it's succesful, or re-render the page otherwise.
+
+Change the markup on `views/user_sessions/new.html.erb` accordingly, the form part should look like this:
+
+```html
+<!-- ... -->
+      <form class="form-signin" action='/user_sessions' method='POST'>
+        <h2 class="form-signin-heading">Please sign in</h2>
+        <label for="email" class="sr-only">Email address</label>
+        <input type="email" name='email' class="form-control" placeholder="Email address" required autofocus>
+        <label for="password" class="sr-only">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Password" required>
+<!-- ... -->
+```
+
+And the authentication logic:
+
+```ruby
+# routes/user_sessions.rb
+# ...
+  route 'user_sessions' do |r|
+    r.is do
+      r.post do
+        user = User.first(email: r['email'])
+
+        if user && user.authenticate(r['password'])
+          r.redirect '/communities'
+        else
+          render '/user_sessions/new'
+        end
+      end
+    end
+# ...
+```
+
+Verify that our seed data passes and it works as intended, great!
+
+There are lots of stuff to do yet, for example: we do not really create a user session nor persist it. Also we don't secure that the `/communities` pages check authentication. Hopefully, we'll be able to adress these issues with Warden.
+
+### Warden
+
+First include `warden` to your Gemfile and configure it:
+
+```ruby
+# config/warden.rb
+require 'warden'
+
+Warden::Manager.serialize_into_session{|user| user.id }
+Warden::Manager.serialize_from_session{|id| User[id] }
+
+Warden::Strategies.add(:password) do
+  def valid?
+    params["email"] || params["password"]
+  end
+
+  def authenticate!
+    u = User.authenticate(params["email"], params["password"])
+    u.nil? ? fail!("Could not log in") : success!(u)
+  end
+end
+```
+
+Configure your application to use warden as a middleware:
+
+```ruby
+# ./yogurt.rb
+#...
+require './config/warden'
+
+class Yogurt < Roda
+  #...
+
+  use Warden::Manager do |manager|
+    manager.scope_defaults :default,
+      strategies: [:password],
+      action: 'user_sessions/unauthenticated'
+    manager.failure_app = self
+  end
+```
+
+Finally, let's update our authentication routes:
+
+```ruby
+# routes/user_sessions.rb
+class Yogurt
+  route 'user_sessions' do |r|
+    r.is do
+      r.post do
+        env['warden'].authenticate!
+
+        r.redirect session[:return_to] || '/communities'
+      end
+
+      r.delete do
+        env['warden'].logout
+
+        r.redirect '/user_sessions/new'
+      end
+    end
+
+    r.get 'new' do
+      render '/user_sessions/new'
+    end
+
+    r.is 'unauthenticated' do
+      session[:return_to] = env['warden.options'][:attempted_path]
+      response.status = 403
+
+      render '/user_sessions/new'
+    end
+  end
+end
+```
+
+Verify that our application fails and succeeds accordingly.
+
+### Add Logout button and nice messages
+

@@ -179,7 +179,7 @@ And the authentication logic:
 
 Verify that our seed data passes and it works as intended, great!
 
-There are lots of stuff to do yet, for example: we do not really create a user session nor persist it. Also we don't secure that the `/communities` pages check authentication. Hopefully, we'll be able to adress these issues with Warden.
+There are lots of stuff to do yet, for example: we do not really create a user session nor persist it. Also we don't secure that the `/communities` pages check authentication. Hopefully, we'll be able to address these issues with Warden.
 
 ### Warden
 

@@ -43,7 +43,7 @@ end
 
 ### Adding Password check
 
-Add `sequel_secure_password` to your `Gemfile` and run the usual bundling process.
+Add `sequel_secure_password` to your `Gemfile` and run the usual bundling process. This is a dead-simple gem and if you don't want to use it, just make sure that your model responds to `#authenticate(password)` with itself if it passes and `nil` if not. See the [source code](https://github.com/mlen/sequel_secure_password/blob/master/lib/sequel_secure_password.rb).
 
 As this is a model plugin, and should be available to all models, append `require 'secure_sequel_password'` to the `./models.rb` file header if you're not using Bundler.
 

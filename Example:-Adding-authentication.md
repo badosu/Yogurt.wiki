@@ -2,7 +2,7 @@ In this entry we'll explain how to use [warden](https://github.com/hassox/warden
 
 We'll start with a vanilla yogurt template and create a login page at `/user_sessions/new`. If the user is already authenticated or succesfully authenticates he can visit the `/communities` routes, otherwise he gets a 403 status code and markup requesting login.
 
-If you just wanna grab the code, check out the `warden-auth` branch: https://github.com/badosu/Yogurt/tree/warden-auth or 603ddfbc45166e5dfad066ad575f6addd945ac5e
+If you just wanna grab the code, check out the `warden-auth` branch: https://github.com/badosu/Yogurt/tree/warden-auth or [commit: 977271e](https://github.com/badosu/Yogurt/commit/977271e6faa4c6a341712d56036beaf57b3bad30)
 
 ### Model
 
@@ -320,4 +320,4 @@ Let's add a logout button to the layout header:
 
 ### Bonus: Add success/error mesages
 
-See: 27062f46c554e54ca9fb20a59bee0319478390ce
+See also [commit: 8ef447e](https://github.com/badosu/Yogurt/commit/8ef447eeb501e797e6f0d5ba22fcbfe1bed67ad0)

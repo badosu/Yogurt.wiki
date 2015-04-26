@@ -1,6 +1,10 @@
 In this entry we'll explain how to use [warden](https://github.com/hassox/warden/) and [sequel_secure_password](https://github.com/mlen/sequel_secure_password) gems to add authentication to your app.
 
-We'll start with a vanilla yogurt template and create a login page at `/user_sessions/new`. If the user is already authenticated or suceesfully authenticated he can visit the `/communities` routes, otherwise he gets a 403 status code and markup requesting login.
+We'll start with a vanilla yogurt template and create a login page at `/user_sessions/new`. If the user is already authenticated or succesfully authenticates he can visit the `/communities` routes, otherwise he gets a 403 status code and markup requesting login.
+
+If you just wanna grab the code, check out the `warden-auth` branch: https://github.com/badosu/Yogurt/tree/warden-auth
+
+See also: 603ddfb
 
 ### Model
 
@@ -188,7 +192,7 @@ First include `warden` to your Gemfile and configure it:
 require 'warden'
 
 Warden::Manager.serialize_into_session{|user| user.id }
-Warden::Manager.serialize_from_session{|id| User.get(id) }
+Warden::Manager.serialize_from_session{|id| User[id] }
 
 Warden::Strategies.add(:password) do
   def valid?
@@ -315,3 +319,7 @@ Let's add a logout button to the layout header:
           </ul>
 <!-- ... -->
 ```
+
+### Bonus: Add success/error mesages
+
+See: 27062f4

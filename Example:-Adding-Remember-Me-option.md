@@ -116,7 +116,7 @@ Add `gem 'rack-contrib'` to your Gemfile and bundle. Plug `Rack::Cookies` to the
    use Rack::MethodOverride
 ```
 
-Finally, we can hook onto the authentication succeeded and before logour events to setup and teardown the token:
+Finally, we can hook onto the authentication succeeded and before logout events to setup and teardown the token:
 
 ```ruby
 # config/warden.rb

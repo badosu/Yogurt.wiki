@@ -1,4 +1,4 @@
-Assuming you are already familiar with [Adding authentication](https://github.com/badosu/Yogurt/wiki/Example:-Adding-authentication) this guide will show how to store a remember me token.
+Assuming you are already familiar with [Adding authentication](https://github.com/badosu/Yogurt/wiki/Example:-Adding-authentication) this guide will show how to implement a remember-me functionality, i.e.: persisting the user credentials even if the session is already over.
 
 If you just wanna grab the code, check the [warden-remember-me](https://github.com/badosu/Yogurt/tree/warden-remember-me) branch or see [commit: 01f8fef](https://github.com/badosu/Yogurt/commit/01f8fef6243a6e75b4d78971e67cab14cd8f6288).
 
